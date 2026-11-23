@@ -253,6 +253,10 @@
         title: "PDSA: French Bulldog breed information"
         url: "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/small-dogs/french-bulldog"
         accessed: "2026-10-05"
+      pdsa_shedding:
+        title: "PDSA: French Bulldog grooming (shedding context only)"
+        url: "https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/small-dogs/french-bulldog"
+        accessed: "2026-11-23"
       cornell:
         title: "Cornell: Brachycephalic Obstructive Airway Syndrome (BOAS)"
         url: "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-information/brachycephalic-obstructive-airway-syndrome-boas"
@@ -268,6 +272,11 @@
         basis: "editorial synthesis"
         note: "PDSA describes weekly brushing plus keeping facial folds clean and dry. Medium includes fold care, not just coat brushing; it does not establish professional grooming frequency or a salon price."
         sources: [pdsa]
+      shedding:
+        value: medium
+        basis: "editorial synthesis"
+        note: "PDSA describes limited shedding managed with weekly brushing and household cleaning. This supports planning for loose hair, not the retained medium category: that label remains an unvalidated editorial judgment, not a measured shedding rate or an allergy-safety claim. The source supplies no care minutes or service price."
+        sources: [pdsa_shedding]
       health_risk:
         value: high
         basis: "editorial synthesis"
