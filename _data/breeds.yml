@@ -1853,16 +1853,25 @@
   publication_status: published
   image_prefix: kangal
   evidence:
-    checked: "2026-11-16"
+    checked: "2026-11-30"
     review_status: "not professionally reviewed"
-    scope: "Coat and seasonal shedding only. Activity, grooming frequency, health and cost labels have not been checked in this review."
-    mapping_note: "The breed standard describes coat changes, not a validated shedding scale. Medium remains an editorial category and can hide heavier seasonal cleanup."
+    scope: "Coat, seasonal shedding and qualitative activity context only. Grooming frequency, health and cost labels have not been checked in this review."
+    mapping_note: "The breed standard describes coat changes, not a validated shedding scale. Medium remains an editorial category and can hide heavier seasonal cleanup. The club exercise article provides context for growing dogs, not a validated activity scale or a daily time target."
     sources:
       ukc_coat:
         title: "United Kennel Club: Kangal Dog breed standard, Coat"
         url: "https://www.ukcdogs.com/kangal-dog"
         accessed: "2026-11-16"
+      kdca_exercise:
+        title: "Kangal Dog Club of America: The Importance of Exercise for the Growing Kangal Dog"
+        url: "https://www.kangaldogclubofamerica.com/the-importance-of-exercise"
+        accessed: "2026-11-30"
     fields:
+      exercise:
+        value: medium
+        basis: "editorial synthesis"
+        note: "KDCA distinguishes regular activity on a working property from life in a typical companion-dog yard, where space alone may not provide enough exercise. Its article focuses on growing dogs and gradual activity; it does not validate our medium label or prescribe daily minutes. Plan who can provide regular activity and ask your veterinarian what suits your dog's age and condition. This note does not endorse the article's diet, jogging or injury-management advice, or establish a dog-walking price."
+        sources: [kdca_exercise]
       shedding:
         value: medium
         basis: "editorial synthesis"
