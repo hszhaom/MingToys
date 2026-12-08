@@ -2,9 +2,9 @@
 layout: default
 title: "Dog Cost Calculator: Estimate First-Year and Monthly Dog Expenses"
 seo_title: "Dog Expense Calculator: Monthly and First-Year Costs"
-description: "Estimate monthly and first-year dog costs, see why a breed preset changes your budget, and check its assumptions before collecting local care quotes."
+description: "Plan monthly and first-year dog costs with your adoption fee, local care quotes, and optional dog walks. Print your budget to discuss before adopting."
 permalink: /dog-cost-calculator/
-updated: "2026-11-10"
+updated: "2026-12-08"
 adsense: false
 sources:
   - organization: "ASPCA"
@@ -39,8 +39,8 @@ faq_schema:
     answer: "Yes. Even healthy dogs can have accidents or sudden illness. Owners should plan savings or insurance and discuss health risks with a veterinarian."
   - question: "Which dog breeds usually cost more to own?"
     answer: "Large and giant dogs, high-grooming coats, flat-faced breeds, and breeds with higher health risk often cost more because food, grooming, insurance, training, and veterinary planning can add up."
-  - question: "Does this calculator include the purchase price of a dog?"
-    answer: "No. It focuses on ownership planning after you choose a dog. Adoption fees, breeder prices, transport, and local licensing can vary widely and should be added separately."
+  - question: "Can I include a dog adoption fee in the first-year budget?"
+    answer: "Yes. Enter the shelter's one-time USD fee to add it to the first-year total. Leave it blank when unknown. Breeder prices, transport, and local licensing are separate."
   - question: "Which country and currency does the calculator use?"
     answer: "The baseline uses broad United States planning ranges in 2026 US dollars. Owners should replace the estimate with local veterinary, grooming, food, insurance, and training quotes."
 ---
@@ -87,12 +87,19 @@ faq_schema:
     <h1>Dog Cost Calculator</h1>
     <p class="post-meta">By <a href="{{ site.url }}/about/#ming-zhao">{{ site.author }}</a> · Page updated: <time datetime="{{ page.updated }}">{{ page.updated }}</time>. See <a href="{{ site.url }}/data-sources/">sources and method limits</a>.</p>
     <p class="cost-print-note">PetStorie budget and paid-walk care worksheet · https://petstorie.com/dog-cost-calculator/ · Page version: {{ page.updated }}. These are planning assumptions and user-entered quotes, not a confirmed care arrangement or a professionally reviewed budget.</p>
-    <p>Use this dog expense calculator to build a first-year budget and care-time worksheet for one dog. Choose size, coat care and life stage, replace the US base-care illustration with local USD quotes, and add paid walks if needed. Print the current inputs, totals and assumptions for a household discussion.</p>
+    <p>Plan your dog's first year before you commit. <a href="#adoption-budget">Start with the shelter's adoption fee</a>, add local care or dog-walking quotes where you have them, and print the budget to discuss with your household.</p>
     <p class="method-note"><strong>Illustration, not a quote:</strong> all preset amounts are unvalidated editorial allowances in 2026 US dollars. There is no city-price database or currency conversion. Local quotes replace only the selected categories; <a href="#calculator-assumptions">see every amount and its evidence limits</a>. Not professionally reviewed.</p>
     <p>Monthly and annual totals are <strong>budget allocations</strong>, including savings or insurance and an unallocated buffer. They are not predicted spending. Setup is additional; an existing owner may already have some equipment. Life stage changes the planning questions, not the dollar amounts, because no reliable age multiplier is available.</p>
 
     <h2>Build Your Budget and Care Plan</h2>
     <form class="calculator-form" id="dog-cost-form">
+      <h3 id="adoption-budget">Start With Your Dog Adoption Fee</h3>
+      <p id="adoption-fee-help">Ask the shelter for the fee and what it covers, such as a microchip, initial vaccinations, or spay or neuter. Budget separately for services you still need. If your first-year clinic quote includes a service already covered by the shelter, ask for an adjusted quote before entering it below.</p>
+      <label class="finder-control">
+        <span>One-time adoption fee in USD (optional)</span>
+        <input id="cost-adoption-fee" type="number" min="0" max="10000" step="0.01" inputmode="decimal" aria-describedby="adoption-fee-help adoption-fee-status">
+      </label>
+      <p id="adoption-fee-status" aria-live="polite">Leave blank if the fee is unknown. Enter 0 only if the shelter confirms that the fee is waived.</p>
       <div class="filter-grid">
         <label class="finder-control">
           <span>Breed preset</span>
@@ -425,10 +432,10 @@ faq_schema:
     <p>
       The base-care range combines food at the selected size, routine preventive care, and ordinary replacement supplies. Grooming,
       an optional food allowance, either an insurance premium or an emergency-savings contribution, and an extra planning buffer are added as separate monthly categories. The
-      first-year range adds equipment, training, and setup costs to annual ongoing care. If enabled, paid walks use your quote multiplied by visits per week and paid weeks per year. Their monthly figure is an annual average, not a monthly invoice. Totals are rounded only for display; twelve displayed monthly amounts can differ slightly from the annual total.
+      first-year range adds equipment, training, setup costs and any adoption fee you enter to annual ongoing care. If enabled, paid walks use your quote multiplied by visits per week and paid weeks per year. Their monthly figure is an annual average, not a monthly invoice. Totals are rounded only for display; twelve displayed monthly amounts can differ slightly from the annual total.
     </p>
     <p>
-      The model does not include the purchase or adoption fee, licensing, travel, boarding, a specific emergency procedure, or the
+      The model does not include a breeder purchase price, licensing, travel, boarding, a specific emergency procedure, or the
       price of treating a diagnosed condition. Breed presets only adjust broad planning categories from the PetStorie data set.
       They do not predict that an individual dog will become ill.
     </p>
@@ -535,6 +542,17 @@ faq_schema:
 
   function calculate() {
     calculateCareTime();
+    var feeInput = document.getElementById("cost-adoption-fee");
+    var feeBlank = feeInput.value.trim() === "" && !feeInput.validity.badInput;
+    var adoptionFee = Number(feeInput.value);
+    var feeInvalid = feeInput.validity.badInput || !Number.isFinite(adoptionFee) ||
+      adoptionFee < Number(feeInput.min) || adoptionFee > Number(feeInput.max) ||
+      Math.abs(adoptionFee * 100 - Math.round(adoptionFee * 100)) > 0.000001;
+    feeInput.setAttribute("aria-invalid", String(feeInvalid));
+    document.getElementById("adoption-fee-status").textContent = feeInvalid
+      ? "Enter a USD fee from 0 to 10,000 with up to two decimal places, or clear the field."
+      : feeBlank ? "Adoption fee excluded from the first-year estimate. Enter 0 only if the shelter confirms the fee is waived."
+      : "First-year estimate includes your one-time " + money(adoptionFee, true) + " adoption fee.";
     var stage = document.getElementById("cost-stage").value;
     document.getElementById("cost-stage-note").textContent = lifeStages[stage] || "Choose a valid life stage.";
     var size = document.getElementById("cost-size").value;
@@ -579,9 +597,9 @@ faq_schema:
       setupExtra[setup],
       breedRiskSetup[riskLevel]
     ]);
-    var firstYear = addRanges([annual, initial]);
+    var firstYear = addRanges([annual, initial, [adoptionFee, adoptionFee]]);
     document.getElementById("monthly-cost").textContent = formatRange(monthly);
-    document.getElementById("first-year-cost").textContent = formatRange(firstYear);
+    document.getElementById("first-year-cost").textContent = feeInvalid ? "Not calculated" : formatRange(firstYear);
     document.getElementById("setup-cost").textContent = formatRange(initial);
     document.getElementById("annual-cost").textContent = formatRange(annual);
     document.getElementById("cost-walk-note").textContent = walks.included

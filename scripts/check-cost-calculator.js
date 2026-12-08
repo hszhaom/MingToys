@@ -58,6 +58,11 @@ assert.equal(timeInputs.length, 3);
 const timeRules = Object.fromEntries(timeInputs.map(([tag, id]) => [id,
   Object.fromEntries([...tag.matchAll(/(min|max|step|type)="([^"]*)"/g)].map(m => [m[1], m[2]]))]));
 Object.assign(inputRules, timeRules);
+const adoptionInput = source.match(/<input id="cost-adoption-fee"[^>]*>/);
+assert.ok(adoptionInput, "The first-year budget needs an adoption fee input");
+inputRules["cost-adoption-fee"] = Object.fromEntries(
+  [...adoptionInput[0].matchAll(/(min|max|step|type)="([^"]*)"/g)].map(m => [m[1], m[2]])
+);
 for (const id of Object.keys(inputRules)) values[id] = "";
 
 const elements = {};
@@ -102,6 +107,25 @@ if (getElement("monthly-cost").textContent !== "$105–$255") {
 if (getElement("first-year-cost").textContent !== "$1,660–$3,910") {
   throw new Error(`Unexpected default first-year range: ${getElement("first-year-cost").textContent}`);
 }
+const adoptionFee = getElement("cost-adoption-fee");
+assert.match(getElement("adoption-fee-status").textContent, /excluded/);
+const ongoingBudget = ["setup-cost", "monthly-cost", "annual-cost"].map(id => getElement(id).textContent);
+for (const [value, expected] of [["250.50", "$1,911–$4,161"], ["0", "$1,660–$3,910"], ["-1", "Not calculated"],
+  ["0.001", "Not calculated"], ["10000.01", "Not calculated"], ["", "$1,660–$3,910"]]) {
+  adoptionFee.value = value;
+  adoptionFee.listeners.input();
+  assert.equal(getElement("first-year-cost").textContent, expected, `Adoption fee: ${value}`);
+  assert.equal(adoptionFee.attributes["aria-invalid"], String(expected === "Not calculated"));
+  assert.deepEqual(["setup-cost", "monthly-cost", "annual-cost"].map(id => getElement(id).textContent), ongoingBudget);
+}
+adoptionFee.validity.badInput = true;
+adoptionFee.listeners.input();
+assert.equal(getElement("first-year-cost").textContent, "Not calculated");
+adoptionFee.validity.badInput = false;
+window.listeners.beforeprint();
+assert.match(getElement("adoption-fee-status").textContent, /excluded/);
+assert.equal(getElement("first-year-cost").textContent, "$1,660–$3,910");
+window.listeners.afterprint();
 if ((getElement("cost-breakdown").innerHTML.match(/<tr>/g) || []).length !== 5) {
   throw new Error("Monthly breakdown does not contain five categories.");
 }
