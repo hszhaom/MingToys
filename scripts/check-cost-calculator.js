@@ -110,6 +110,15 @@ if (getElement("first-year-cost").textContent !== "$1,660–$3,910") {
 const adoptionFee = getElement("cost-adoption-fee");
 assert.match(getElement("adoption-fee-status").textContent, /excluded/);
 const ongoingBudget = ["setup-cost", "monthly-cost", "annual-cost"].map(id => getElement(id).textContent);
+const exampleButton = getElement("load-adoption-example");
+assert.equal(exampleButton.hidden, false);
+exampleButton.value = "225";
+exampleButton.listeners.click();
+exampleButton.listeners.click();
+assert.equal(adoptionFee.value, "225");
+assert.equal(getElement("first-year-cost").textContent, "$1,885–$4,135");
+assert.deepEqual(["setup-cost", "monthly-cost", "annual-cost"].map(id => getElement(id).textContent), ongoingBudget);
+
 for (const [value, expected] of [["250.50", "$1,911–$4,161"], ["0", "$1,660–$3,910"], ["-1", "Not calculated"],
   ["0.001", "Not calculated"], ["10000.01", "Not calculated"], ["", "$1,660–$3,910"]]) {
   adoptionFee.value = value;

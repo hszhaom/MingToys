@@ -2,11 +2,16 @@
 layout: default
 title: "Dog Cost Calculator: Estimate First-Year and Monthly Dog Expenses"
 seo_title: "Dog Expense Calculator: Monthly and First-Year Costs"
-description: "Plan monthly and first-year dog costs with your adoption fee, local care quotes, and optional dog walks. Print your budget to discuss before adopting."
+description: "Estimate the first-year cost of adopting a dog using a published shelter fee, your local care quotes, and monthly expenses. Print your budget before adopting."
 permalink: /dog-cost-calculator/
-updated: "2026-12-08"
+updated: "2026-12-17"
+adoption_example_fee: 225
 adsense: false
 sources:
+  - organization: "Marshfield Area Pet Shelter"
+    title: "Adoption Process and Fees"
+    url: "https://www.marshfieldpetshelter.org/adoption-process"
+    accessed: "2026-12-17"
   - organization: "ASPCA"
     title: "Cutting Pet Care Costs"
     url: "https://www.aspca.org/pet-care/general-pet-care/cutting-pet-care-costs"
@@ -64,11 +69,11 @@ faq_schema:
     border-color: var(--accent);
   }
   .cost-print-note { display: none; }
-  .cost-print-controls button { min-height: 44px; padding: 0.6rem 1rem; font: inherit; cursor: pointer; }
+  .cost-print-controls button, #load-adoption-example { min-height: 44px; padding: 0.6rem 1rem; font: inherit; cursor: pointer; }
   @media print {
     @page { margin: 15mm; }
     body { background: white; color: black; }
-    .site-header, .site-footer, .cost-print-controls { display: none !important; }
+    .site-header, .site-footer, .cost-print-controls, #load-adoption-example { display: none !important; }
     .container { width: 100%; max-width: none; margin: 0; padding: 0; }
     .topic-page { padding: 0; border: 0; box-shadow: none; }
     .calculator-form .filter-grid, .cost-output { display: block; }
@@ -87,7 +92,7 @@ faq_schema:
     <h1>Dog Cost Calculator</h1>
     <p class="post-meta">By <a href="{{ site.url }}/about/#ming-zhao">{{ site.author }}</a> · Page updated: <time datetime="{{ page.updated }}">{{ page.updated }}</time>. See <a href="{{ site.url }}/data-sources/">sources and method limits</a>.</p>
     <p class="cost-print-note">PetStorie budget and paid-walk care worksheet · https://petstorie.com/dog-cost-calculator/ · Page version: {{ page.updated }}. These are planning assumptions and user-entered quotes, not a confirmed care arrangement or a professionally reviewed budget.</p>
-    <p>Plan your dog's first year before you commit. <a href="#adoption-budget">Start with the shelter's adoption fee</a>, add local care or dog-walking quotes where you have them, and print the budget to discuss with your household.</p>
+    <p>Plan your dog's first year before you commit. Try the <a href="#adoption-cost-example">first-year adoption cost example</a>, add your local care quotes, and print the budget to discuss with your household.</p>
     <p class="method-note"><strong>Illustration, not a quote:</strong> all preset amounts are unvalidated editorial allowances in 2026 US dollars. There is no city-price database or currency conversion. Local quotes replace only the selected categories; <a href="#calculator-assumptions">see every amount and its evidence limits</a>. Not professionally reviewed.</p>
     <p>Monthly and annual totals are <strong>budget allocations</strong>, including savings or insurance and an unallocated buffer. They are not predicted spending. Setup is additional; an existing owner may already have some equipment. Life stage changes the planning questions, not the dollar amounts, because no reliable age multiplier is available.</p>
 
@@ -95,6 +100,17 @@ faq_schema:
     <form class="calculator-form" id="dog-cost-form">
       <h3 id="adoption-budget">Start With Your Dog Adoption Fee</h3>
       <p id="adoption-fee-help">Ask the shelter for the fee and what it covers, such as a microchip, initial vaccinations, or spay or neuter. Budget separately for services you still need. If your first-year clinic quote includes a service already covered by the shelter, ask for an adjusted quote before entering it below.</p>
+      <details id="adoption-cost-example" open>
+        <summary>First-year dog adoption cost example</summary>
+        <p>Marshfield Area Pet Shelter in Wisconsin lists <strong>${{ page.adoption_example_fee }} USD</strong> for an adult dog. Its fee includes a physical exam, listed vaccinations subject to age, spay or neuter, and a registered microchip. Ask for the individual dog's records to see which services have already been provided. <a href="https://www.marshfieldpetshelter.org/adoption-process">Published shelter fee and inclusions</a>, checked December 17, 2026.</p>
+        <ul>
+          <li><strong>Paid once.</strong> Enter the ${{ page.adoption_example_fee }} adoption fee once in the first-year budget.</li>
+          <li><strong>Already covered.</strong> Give your clinic the shelter's records and ask for a quote covering only the care your dog still needs. Use that amount in <a href="#base-care-quotes">routine veterinary and preventive care</a>.</li>
+          <li><strong>Still to price.</strong> Get your own food, ongoing care, supplies, and setup costs. Check local licensing and transport separately if applicable.</li>
+        </ul>
+        <p>For example, if you budget $1,600 for the rest of the first year, the published fee brings that budget to <strong>${{ 1600 | plus: page.adoption_example_fee }}</strong>. The $1,600 is an example input. The one-time fee leaves the recurring monthly budget unchanged.</p>
+        <button id="load-adoption-example" type="button" value="{{ page.adoption_example_fee }}" hidden>Use the ${{ page.adoption_example_fee }} example fee</button>
+      </details>
       <label class="finder-control">
         <span>One-time adoption fee in USD (optional)</span>
         <input id="cost-adoption-fee" type="number" min="0" max="10000" step="0.01" inputmode="decimal" aria-describedby="adoption-fee-help adoption-fee-status">
@@ -728,6 +744,12 @@ faq_schema:
     }
   });
   document.getElementById("dog-cost-form").addEventListener("submit", function (event) { event.preventDefault(); });
+  var exampleButton = document.getElementById("load-adoption-example");
+  exampleButton.hidden = false;
+  exampleButton.addEventListener("click", function () {
+    document.getElementById("cost-adoption-fee").value = exampleButton.value;
+    calculate();
+  });
   var evidence = ["paid-walk-evidence", "base-care-evidence", "financial-protection-evidence", "calculator-assumptions", "care-time-evidence"].map(function (id) { return document.getElementById(id); });
   var evidenceWasOpen;
   window.addEventListener("beforeprint", function () {
